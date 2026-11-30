@@ -480,37 +480,38 @@ section .rodata             ; the r/o strings below aren't in order, sorry!
     operator_261:   db "pop_bp_clear", 0x00
     operator_262:   db "rand_str_batch", 0x00
     operator_263:   db "func_name", 0x00
+    operator_264:   db "call_func_dyn", 0x00
     ;----------------------------------         ; IGNORE THESE DUMMY OPERATORS FROM HERE
-    operator_264:   db "_start:", 0x00
-    operator_265:   db "func:", 0x00
-    operator_266:   db "break", 0x00
-    operator_267:   db "return", 0x00
-    operator_268:   db "}", 0x00
-    operator_269:   db "if", 0x00
-    operator_270:   db "loop", 0x00
-    operator_271:   db "break_cond_if", 0x00
-    operator_272:   db "break_if", 0x00
-    operator_273:   db "}else{", 0x00
+    operator_265:   db "_start:", 0x00
+    operator_266:   db "func:", 0x00
+    operator_267:   db "break", 0x00
+    operator_268:   db "return", 0x00
+    operator_269:   db "}", 0x00
+    operator_270:   db "if", 0x00
+    operator_271:   db "loop", 0x00
+    operator_272:   db "break_cond_if", 0x00
+    operator_273:   db "break_if", 0x00
+    operator_274:   db "}else{", 0x00
 
-    all_ops: dq  operator_00, operator_01, operator_02, operator_03, operator_04, operator_05, operator_06, operator_07, operator_08, operator_09, operator_10, operator_11, operator_12, operator_13, operator_14, operator_15, operator_16, operator_17, operator_18, operator_19, operator_20, operator_21, operator_22, operator_23, operator_24, operator_25, operator_26, operator_27, operator_28, operator_29, operator_30, operator_31, operator_32, operator_33, operator_34, operator_35, operator_36, operator_37, operator_38, operator_39, operator_40, operator_41, operator_42, operator_43, operator_44, operator_45, operator_46, operator_47, operator_48, operator_49, operator_50, operator_51, operator_52, operator_53, operator_54, operator_55, operator_56, operator_57, operator_58, operator_59, operator_60, operator_61, operator_62, operator_63, operator_64, operator_65, operator_66, operator_67, operator_68, operator_69, operator_70, operator_71, operator_72, operator_73, operator_74, operator_75, operator_76, operator_77, operator_78, operator_79, operator_80, operator_81, operator_82, operator_83, operator_84, operator_85, operator_86, operator_87, operator_88, operator_89, operator_90, operator_91, operator_92, operator_93, operator_94, operator_95, operator_96, operator_97, operator_98, operator_99, operator_100, operator_101, operator_102, operator_103, operator_104, operator_105, operator_106, operator_107, operator_108, operator_109, operator_110, operator_111, operator_112, operator_113, operator_114, operator_115, operator_116, operator_117, operator_118, operator_119, operator_120, operator_121, operator_122, operator_123, operator_124, operator_125, operator_126, operator_127, operator_128, operator_129, operator_130, operator_131, operator_132, operator_133, operator_134, operator_135, operator_136, operator_137, operator_138, operator_139, operator_140, operator_141, operator_142, operator_143, operator_144, operator_145, operator_146, operator_147, operator_148, operator_149, operator_150, operator_151, operator_152, operator_153, operator_154, operator_155, operator_156, operator_157, operator_158, operator_159, operator_160, operator_161, operator_162, operator_163, operator_164, operator_165, operator_166, operator_167, operator_168, operator_169, operator_170, operator_171, operator_172, operator_173, operator_174, operator_175, operator_176, operator_177, operator_178, operator_179, operator_180, operator_181, operator_182, operator_183, operator_184, operator_185, operator_186, operator_187, operator_188, operator_189, operator_190, operator_191, operator_192, operator_193, operator_194, operator_195, operator_196, operator_197, operator_198, operator_199, operator_200, operator_201, operator_202, operator_203, operator_204, operator_205, operator_206, operator_207, operator_208, operator_209, operator_210, operator_211, operator_212, operator_213, operator_214, operator_215, operator_216, operator_217, operator_218, operator_219, operator_220, operator_221, operator_222, operator_223, operator_224, operator_225, operator_226, operator_227, operator_228, operator_229, operator_230, operator_231, operator_232, operator_233, operator_234, operator_235, operator_236, operator_237, operator_238, operator_239, operator_240, operator_241, operator_242, operator_243, operator_244, operator_245, operator_246, operator_247, operator_248, operator_249, operator_250, operator_251, operator_252, operator_253, operator_254, operator_255, operator_256, operator_257, operator_258, operator_259, operator_260, operator_261, operator_262, operator_263, operator_264, operator_265, operator_266, operator_267, operator_268, operator_269, operator_270, operator_271, operator_272, operator_273, NULL
+    all_ops: dq  operator_00, operator_01, operator_02, operator_03, operator_04, operator_05, operator_06, operator_07, operator_08, operator_09, operator_10, operator_11, operator_12, operator_13, operator_14, operator_15, operator_16, operator_17, operator_18, operator_19, operator_20, operator_21, operator_22, operator_23, operator_24, operator_25, operator_26, operator_27, operator_28, operator_29, operator_30, operator_31, operator_32, operator_33, operator_34, operator_35, operator_36, operator_37, operator_38, operator_39, operator_40, operator_41, operator_42, operator_43, operator_44, operator_45, operator_46, operator_47, operator_48, operator_49, operator_50, operator_51, operator_52, operator_53, operator_54, operator_55, operator_56, operator_57, operator_58, operator_59, operator_60, operator_61, operator_62, operator_63, operator_64, operator_65, operator_66, operator_67, operator_68, operator_69, operator_70, operator_71, operator_72, operator_73, operator_74, operator_75, operator_76, operator_77, operator_78, operator_79, operator_80, operator_81, operator_82, operator_83, operator_84, operator_85, operator_86, operator_87, operator_88, operator_89, operator_90, operator_91, operator_92, operator_93, operator_94, operator_95, operator_96, operator_97, operator_98, operator_99, operator_100, operator_101, operator_102, operator_103, operator_104, operator_105, operator_106, operator_107, operator_108, operator_109, operator_110, operator_111, operator_112, operator_113, operator_114, operator_115, operator_116, operator_117, operator_118, operator_119, operator_120, operator_121, operator_122, operator_123, operator_124, operator_125, operator_126, operator_127, operator_128, operator_129, operator_130, operator_131, operator_132, operator_133, operator_134, operator_135, operator_136, operator_137, operator_138, operator_139, operator_140, operator_141, operator_142, operator_143, operator_144, operator_145, operator_146, operator_147, operator_148, operator_149, operator_150, operator_151, operator_152, operator_153, operator_154, operator_155, operator_156, operator_157, operator_158, operator_159, operator_160, operator_161, operator_162, operator_163, operator_164, operator_165, operator_166, operator_167, operator_168, operator_169, operator_170, operator_171, operator_172, operator_173, operator_174, operator_175, operator_176, operator_177, operator_178, operator_179, operator_180, operator_181, operator_182, operator_183, operator_184, operator_185, operator_186, operator_187, operator_188, operator_189, operator_190, operator_191, operator_192, operator_193, operator_194, operator_195, operator_196, operator_197, operator_198, operator_199, operator_200, operator_201, operator_202, operator_203, operator_204, operator_205, operator_206, operator_207, operator_208, operator_209, operator_210, operator_211, operator_212, operator_213, operator_214, operator_215, operator_216, operator_217, operator_218, operator_219, operator_220, operator_221, operator_222, operator_223, operator_224, operator_225, operator_226, operator_227, operator_228, operator_229, operator_230, operator_231, operator_232, operator_233, operator_234, operator_235, operator_236, operator_237, operator_238, operator_239, operator_240, operator_241, operator_242, operator_243, operator_244, operator_245, operator_246, operator_247, operator_248, operator_249, operator_250, operator_251, operator_252, operator_253, operator_254, operator_255, operator_256, operator_257, operator_258, operator_259, operator_260, operator_261, operator_262, operator_263, operator_264, operator_265, operator_266, operator_267, operator_268, operator_269, operator_270, operator_271, operator_272, operator_273, operator_274, NULL
 
-    map_funcs:  dq pop_off, dump_i, dump_str, deref_str_to_int, clear_stack, print_top_i, print_top_str, add_int, sub_int, mult_int, div_int, swap_top, dup_top, dup_top_n, inc_int, dec_int, rev_stack, clr_above, clr_below, shift_forward, shift_backwards, define_i, define_str, dump_dictionary, peek_var, poke_var, if_loop_func, less_than, more_than, equal_to, not_equal_to, less_than_or_equal_to, more_than_or_equal_to, reading_i, reading_str, call_function, and_operator, or_operator, not_operator, dump_rts_all, shift_forward_top_N, shift_backwards_top_N, the_stack_size, swap_the_top_n, swap_the_bottom_n, tern_func, str_compare, my_str_len, append_str, copy_str, update_str, add_node_hashset, dump_user_hashset, get_node_hashset, delete_node_hashset, open_user_file, print_nl, split_string, rand_int, cast_int_to_str, open_file_trunc, write_to_file, close_file_write, write_NL_file, write_bin_num, pop_off_free, print_top_ptr, hex_string, swap_positions, value_at_index, sub_string, smash_str_up, get_char_from_ptr, update_byte, bitwise_not, bitwise_or, bitwise_and, bitwise_xor, bitwise_shl, bitwise_shr, write_bin_num_ptr, malloc_bytes, copy_these_bytes, heap_update, hex_string_n, get_stack_address, get_word_from_ptr, get_dword_from_ptr, get_qword_from_ptr, update_word, update_dword, update_qword, random_string, get_file_byte_size, write_bytes_file, sleeping, get_epoch, syscall_handler, my_printf_pop, my_printf, my_sprintf_pop, my_sprintf, my_puts_pop, my_puts, address_var, dump_rts_ptr, smash_str_to_ascii, fflush_op, set_base_ptr, get_base_ptr, del_base_ptr, dump_base_pointer_tab, value_at_index_upd, deref_str_to_float, printf_float, int_to_float, add_float, sub_float, mult_float, div_float, square_root, define_f, float_equal, float_not_equal, float_less_than, float_more_than, float_less_than_eq, float_more_than_eq, inc_float, dec_float, reading_f, printf_float_pop, q_sort_op, min_op, max_op, abs_op, mod_op, sinf_op, cosf_op, tanf_op, powf_op, acos_op, asin_op, atan_op, atan2_op, exp_op, exp2_op, expm1_op, log_op, log2_op, log10_op, log1p_op, fabs_op, fmin_op, fmax_op, floor_op, ceil_op, round_op, trunc_op, sinh_op, cosh_op, tanh_op, hypot_op, fma_op, print_single_float, fill_memory, regex_match, regex_multiple, regex_substitute, get_the_envptr, get_env_var, set_env_var, exit_func, poke_var, poke_var_add, poke_var_sub, poke_var_mul, poke_var_div, poke_var_add_float, poke_var_sub_float, poke_var_mul_float, poke_var_div_float, duplicate_args, create_user_hashset, delete_user_hashset, clear_user_hashset, string_hex_to_int, split_string_delims, get_all_lines, get_bp_0, set_bp_0, get_bp_1, set_bp_1, get_bp_2, set_bp_2, get_bp_3, set_bp_3, get_bp_4, set_bp_4, get_bp_5, set_bp_5, trim_string, replace_subst_str, join_string, conv_hex_to_ip, is_even_tos, is_odd_tos, find_str_index, str_to_upper, str_to_lower, starts_with_str, ends_with_str, str_compare_i, the_high_common_factor, lowest_comm_mult, conv_hex_to_ip_port, check_is_prime, string_to_sockaddr, open_file_append, write_8_bytes, delete_regex_multi, delete_string_set, float_to_int, xor_int, pop_off_n, pop_off_free_n, string_to_int, add_node_hashset_fixed, hashset_node_exists, str_compare_u, three_way_op_int, three_way_op_float, create_user_hashset, add_graph_node, delete_user_graph, dump_user_graph, add_graph_edge, delete_graph_edge, delete_graph_node, get_graph_back_links, get_graph_fwd_links, get_graph_fwd_links_weights, does_graph_node_exist, does_graph_edge_exist, get_graph_weight, set_graph_weight, get_graph_weight_ptr, add_graph_edge_weight, count_fwd_links, count_back_links, total_node_count, total_edge_fwd_graph_count, grab_all_graph_nodes, get_bp_6, get_bp_7, set_bp_6, set_bp_7, bitwise_sar, get_char_from_ptr_signed, get_word_from_ptr_signed, get_dword_from_ptr_signed, del_base_ptr_clear, rand_string_batch, ret_func_name, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, NULL
+    map_funcs:  dq pop_off, dump_i, dump_str, deref_str_to_int, clear_stack, print_top_i, print_top_str, add_int, sub_int, mult_int, div_int, swap_top, dup_top, dup_top_n, inc_int, dec_int, rev_stack, clr_above, clr_below, shift_forward, shift_backwards, define_i, define_str, dump_dictionary, peek_var, poke_var, if_loop_func, less_than, more_than, equal_to, not_equal_to, less_than_or_equal_to, more_than_or_equal_to, reading_i, reading_str, call_function, and_operator, or_operator, not_operator, dump_rts_all, shift_forward_top_N, shift_backwards_top_N, the_stack_size, swap_the_top_n, swap_the_bottom_n, tern_func, str_compare, my_str_len, append_str, copy_str, update_str, add_node_hashset, dump_user_hashset, get_node_hashset, delete_node_hashset, open_user_file, print_nl, split_string, rand_int, cast_int_to_str, open_file_trunc, write_to_file, close_file_write, write_NL_file, write_bin_num, pop_off_free, print_top_ptr, hex_string, swap_positions, value_at_index, sub_string, smash_str_up, get_char_from_ptr, update_byte, bitwise_not, bitwise_or, bitwise_and, bitwise_xor, bitwise_shl, bitwise_shr, write_bin_num_ptr, malloc_bytes, copy_these_bytes, heap_update, hex_string_n, get_stack_address, get_word_from_ptr, get_dword_from_ptr, get_qword_from_ptr, update_word, update_dword, update_qword, random_string, get_file_byte_size, write_bytes_file, sleeping, get_epoch, syscall_handler, my_printf_pop, my_printf, my_sprintf_pop, my_sprintf, my_puts_pop, my_puts, address_var, dump_rts_ptr, smash_str_to_ascii, fflush_op, set_base_ptr, get_base_ptr, del_base_ptr, dump_base_pointer_tab, value_at_index_upd, deref_str_to_float, printf_float, int_to_float, add_float, sub_float, mult_float, div_float, square_root, define_f, float_equal, float_not_equal, float_less_than, float_more_than, float_less_than_eq, float_more_than_eq, inc_float, dec_float, reading_f, printf_float_pop, q_sort_op, min_op, max_op, abs_op, mod_op, sinf_op, cosf_op, tanf_op, powf_op, acos_op, asin_op, atan_op, atan2_op, exp_op, exp2_op, expm1_op, log_op, log2_op, log10_op, log1p_op, fabs_op, fmin_op, fmax_op, floor_op, ceil_op, round_op, trunc_op, sinh_op, cosh_op, tanh_op, hypot_op, fma_op, print_single_float, fill_memory, regex_match, regex_multiple, regex_substitute, get_the_envptr, get_env_var, set_env_var, exit_func, poke_var, poke_var_add, poke_var_sub, poke_var_mul, poke_var_div, poke_var_add_float, poke_var_sub_float, poke_var_mul_float, poke_var_div_float, duplicate_args, create_user_hashset, delete_user_hashset, clear_user_hashset, string_hex_to_int, split_string_delims, get_all_lines, get_bp_0, set_bp_0, get_bp_1, set_bp_1, get_bp_2, set_bp_2, get_bp_3, set_bp_3, get_bp_4, set_bp_4, get_bp_5, set_bp_5, trim_string, replace_subst_str, join_string, conv_hex_to_ip, is_even_tos, is_odd_tos, find_str_index, str_to_upper, str_to_lower, starts_with_str, ends_with_str, str_compare_i, the_high_common_factor, lowest_comm_mult, conv_hex_to_ip_port, check_is_prime, string_to_sockaddr, open_file_append, write_8_bytes, delete_regex_multi, delete_string_set, float_to_int, xor_int, pop_off_n, pop_off_free_n, string_to_int, add_node_hashset_fixed, hashset_node_exists, str_compare_u, three_way_op_int, three_way_op_float, create_user_hashset, add_graph_node, delete_user_graph, dump_user_graph, add_graph_edge, delete_graph_edge, delete_graph_node, get_graph_back_links, get_graph_fwd_links, get_graph_fwd_links_weights, does_graph_node_exist, does_graph_edge_exist, get_graph_weight, set_graph_weight, get_graph_weight_ptr, add_graph_edge_weight, count_fwd_links, count_back_links, total_node_count, total_edge_fwd_graph_count, grab_all_graph_nodes, get_bp_6, get_bp_7, set_bp_6, set_bp_7, bitwise_sar, get_char_from_ptr_signed, get_word_from_ptr_signed, get_dword_from_ptr_signed, del_base_ptr_clear, rand_string_batch, ret_func_name, call_function_dynamic, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, dummy_func, NULL
 
     FLOAT_0NE:              dq  1.0
 
-    OP_SIZE:                equ 0x112   ; total # of operators inc dummy ones
-    operator_KEYWORD:       equ 0x108   ; all operators are < this number
+    OP_SIZE:                equ 0x113   ; total # of operators inc dummy ones
+    operator_KEYWORD:       equ 0x109   ; all operators are < this number
 
-    start_KEYWORD:          equ 0x108   ; "_start:"
-    func_KEYWORD:           equ 0x109   ; "func:"
-    break_KEYWORD:          equ 0x10a   ; "break"
-    return_KEYWORD:         equ 0x10b   ; "return"
-    close_brace_KEYWORD:    equ 0x10c   ; "}"
-    if_KEYWORD:             equ 0x10d   ; "if"
-    loop_KEYWORD:           equ 0x10e   ; "loop"
-    break_cond_if_KEYWORD:  equ 0x10f   ; "break_cond_if"
-    break_if_KEYWORD:       equ 0x110   ; "break_if"
-    if_else_brace_KEYWORD:  equ 0x111   ; "}else{"
+    start_KEYWORD:          equ 0x109   ; "_start:"
+    func_KEYWORD:           equ 0x10a   ; "func:"
+    break_KEYWORD:          equ 0x10b   ; "break"
+    return_KEYWORD:         equ 0x10c   ; "return"
+    close_brace_KEYWORD:    equ 0x10d   ; "}"
+    if_KEYWORD:             equ 0x10e   ; "if"
+    loop_KEYWORD:           equ 0x10f   ; "loop"
+    break_cond_if_KEYWORD:  equ 0x110   ; "break_cond_if"
+    break_if_KEYWORD:       equ 0x111   ; "break_if"
+    if_else_brace_KEYWORD:  equ 0x112   ; "}else{"
 
     float_KEYWORD:          equ 0x71    ; 113  important, ALWAYS check float/int if we delete operators. they must match their index values
     int_KEYWORD:            equ 0x03    ; 3
@@ -7530,8 +7531,146 @@ does_func_already_exist:            ; rax = 1 if found, rax = 0 if not found
     leave
     ret
 
-
 call_function:
+    push    rbp
+    mov     rbp, rsp
+    ;--------------------------------------> SETTING UP LOCAL VARIABLES ----------------------------------------------->;
+    ; before we do this, are there any local vars already set up? are there any globals set up?                         ;
+    ; need to take into account these scenarios....                                                                     ;
+    ; last_glob_var is NULL by default, otherwise it has the LAST var created from _start, that being a GLOBAL variable ;
+    ;<------------------------------------------------------------------------------------------------------------------;
+    mov     r14, [rts_tos]          ; grab func name from rts_tos & locate it!
+    cmp     r14, rts
+    jl      .prepare_for_error      ; empty stack??
+    ;-----------------------
+    add     qword [local_dict_tos], 0x08       ; next position
+    mov     r8, [dict_tos]
+    mov     r13, [local_dict_tos]
+    mov     [r13], r8                   ; [local_dict_tos] now has the LAST var from prev func
+    ;----------------------------------
+    mov     rdi, [r14]
+    mov     rdi, [rdi]
+    mov     r11, [r15 + rdi * 0x08]
+    mov     rsi, [func_name_tos]
+    mov     [rsi + 0x08], r11
+    add     qword [func_name_tos], 0x08
+    lea     r12, [rdi + 0x01]
+    sub     qword [rts_tos], 0x08       ; remove func name from rts
+    ;----------------------------------
+    .looping:
+        mov     rbx, [token_type]
+        cmp     word [rbx + r12 * 0x02], operator_KEYWORD ; < operator_KEYWORD = an OPERATOR. else IGNORE & dont push these on!
+        jb      .runOperatorCode                ; is an OPERATOR
+        ;----------------------------------
+        cmp     word [rbx + r12 * 0x02], operand_KEYWORD ; < operand_KEYWORD is dummy OPERATOR
+        jb      .checkForBreak                  ; is an OPERAND or IGNORE?
+        ;-----------------------------------
+        jmp     .pushOn                         ; is an OPERAND
+        ;-----------------------------------
+        .checkForBreak:
+        cmp     word [rbx + r12 * 0x02], break_KEYWORD  ; break?
+        jz      .funcEnded
+        ;-----------------------------------
+        cmp     word [rbx + r12 * 0x02], break_if_KEYWORD   ; break_if?
+        jnz     .returnCheck
+        ;-----------------------------------
+        mov     r11, [rts_tos]
+        sub     qword [rts_tos], 0x08       ; remove the TOS value. if !=0 this function ends. if == 0 we carry on checking
+        ;------------------------------
+        cmp     qword [r11], NULL           ; is the rts_tos == 0 or != 0?
+        jne     .funcEnded
+        jmp     .carryOn
+        ;------------------------------
+        .returnCheck:
+        cmp     word [rbx + r12 * 0x02], return_KEYWORD ; return?
+        jz      .funcEnded
+        jmp     .carryOn
+        ;------------------------------
+        .runOperatorCode:
+        push    r15
+        push    r12
+        ;------------------------------
+        movzx   rcx, word [rbx + r12 * 0x02]
+        call    [map_funcs + rcx * 0x08]
+        ;lea        r8, [rbx + r12 * 0x02]
+        ;lea        r9, [map_funcs + rcx * 0x08]    ; STRANGE!! faster here but not in do code!!! vice versa for direct call below!!
+        ;call   [r9]
+        ;----------------------------------
+        .encounteredBreak2:
+        cmp     qword [break_flag], qword 0x01  ; have we hit a break statement?
+        jne     .nextToken
+        ;------------------------------         ; we've hit a 'break' statement from { if_else_loop }
+        mov     qword [break_flag], NULL        ; re-set this break_flag
+        jmp     .funcEnded
+        ;----------------------------------
+        .nextToken:
+        test    rbx, rbx
+        jz      .popCarryOn
+        ;------------------------------
+        add     rsp, 0x10                       ; fix stack frame
+        jmp     .carryOn
+        ;------------------------------
+        .popCarryOn:
+        pop     r12
+        pop     r15
+        jmp     .carryOn
+        ;------------------------------
+        .pushOn:
+        ;printLine DEBUG_CALL_FUNC, r12, [r15 + r12 * 0x08], [r15 + r12 * 0x08]
+        ;------------------------------
+        mov     rdi, [r15 + r12 * 0x08]
+        mov     rcx, [rts_tos]
+        lea     rcx, [rcx + 0x08]
+        mov     [rcx], rdi
+        mov     [rts_tos], rcx
+        ;------------------------------
+        .carryOn:
+        inc     r12
+        jmp     .looping
+    ;------------------------------
+    .funcEnded:
+    mov     r13, [local_dict_tos]       ; grab value from [local_dict_tos]
+    ;------------------------------
+    .deallocLooping:                    ; remove local vars
+        mov     rbx, [dict_tos]
+        cmp     rbx, [r13]
+        jle     .cleanedUpVars
+        ;------------------------------
+        cmp     qword [debug_mode], NULL
+        je      .freeBlock
+        ;-------------------------------
+        printLine   dashes2
+        mov     r9, [rbx]
+        printLine freeingMemLocal, [r9], [rbx] ;, [r9]
+        ;------------------------------
+        .freeBlock:
+        mov     rdi, [rbx]
+        call_libc free
+        ;------------------------------
+        sub     qword [dict_tos], 0x08
+        jmp     .deallocLooping
+
+    .cleanedUpVars:
+    ;----------------------------------     ; local_dict_tos needs updating now function ended
+    sub     qword [local_dict_tos], 0x08    ; alter tos -8 bytes
+    sub     qword [func_name_tos], 0x08 ; alter tos -8 bytes
+    xor     ebx, ebx
+    leave
+    ret
+    ;------------------------------
+    .prepare_for_error:
+    mov     rsi, operator_35
+    jmp     error_need_1_operand
+    ;------------------------------
+    .funcUnknown:
+    mov     r8, [rts_tos]
+    printLine   funcError, qword [r8]
+    call    deallocate_mem_tidy_up
+    leave
+    jmp     exit
+
+
+call_function_dynamic:
     push    rbp
     mov     rbp, rsp
     ;--------------------------------------> SETTING UP LOCAL VARIABLES ----------------------------------------------->;
@@ -7678,7 +7817,7 @@ call_function:
     ret
     ;------------------------------
     .prepare_for_error:
-    mov     rsi, operator_35
+    mov     rsi, operator_264
     jmp     error_need_1_operand
     ;------------------------------
     .funcUnknown:
@@ -9753,7 +9892,6 @@ push_on:
     xor     ebx, ebx
     ret
 
-
 create_func_list:
     push    rbp
     mov     rbp, rsp
@@ -9771,16 +9909,11 @@ create_func_list:
         jz      .finish
         ;-----------------------------
         cmp     word [r13 + r12 * 0x02], func_KEYWORD
-        ;----------------------------- debugging...
-        ;push   rax
-        ;printLine  intOut, rax
-        ;pop    rax
-        ;-----------------------------
         jnz     .carryOn
         ;-----------------------------
         push    r15
         inc     r12
-        ; printLine gotFuncIndex, r12, [r15 + r12 * 0x08]
+        ;printLine strFMT, [r15 + r12 * 0x08]
         ;-----------------------------
         mov     r14, [r15 + r12 * 0x08]
         call    does_func_already_exist
@@ -9799,8 +9932,65 @@ create_func_list:
         ;-----------------------------
         mov     r11, [r15 + r12 * 0x08]     ; add the name of function 1st 8 bytes
         mov     [rdi], r11
-        ;-----------------------------
         mov     [rdi + 0x08], r12           ; add the index of function 2nd 8 bytes
+        ;-----------------------------      ; now convert ALL 'func_name' references in the code to this r12 index
+        xor     rbx, rbx                    ; counter = 0
+        ;-----------------------------
+        .replace_func_names_with_index:
+            cmp     rbx, [argv_len]
+            je      .checked_all_tokens
+            ;-----------------------------
+            cmp     rbx, r12
+            je      .next_iteration         ; don't replace function name, still needed for call_func_dyn
+            cmp     word [r13 + rbx * 0x02], operand_KEYWORD    ; only interested in operands....
+            jne     .next_iteration
+            ;-----------------------------
+            mov     rdi, [r15 + rbx * 0x08] ; place the string ready to cmp
+            xor     rcx, rcx                ; flag for function name (0) or string prefixed with ':' (1)
+            mov     r8, [r15 + rbx * 0x08]
+            cmp     byte [r8], 0x3a         ; we have an operand, does it start with ':' char?
+            jne     .check_whole_str
+            ;-----------------------------
+            inc     rdi                     ; skip the ':' just need to match the rest of the str
+            inc     rcx                     ; set flag to non-function name, just a string
+            ;-----------------------------
+            .check_whole_str:
+            mov     rsi, [r15 + r12 * 0x08] ; name of the func, from outer loop
+            call    my_str_cmp
+            ;-----------------------------
+            test    rax, rax
+            jnz     .next_iteration         ; was it a full match?
+            ;-----------------------------
+            test    rcx, rcx                ; was this a string or actual func call?
+            jz      .a_func_call
+            mov     rdi, [r15 + rbx * 0x08]
+            lea     rsi, [rdi + 0x01]       ; rdi = (rsi + 1) then -> while(*rsi){*rsi++ = *rdi++;}
+            ;-----------------------------
+            .shift_chars:
+                cmp    byte [rdi], NULL     ; jsut strip out the ':' & leave the heap alloc alone.. easy
+                je     .next_iteration
+                ;-----------------------------
+                mov    r9b, [rsi]
+                mov    byte [rdi], r9b
+                inc    rsi
+                inc    rdi
+                jmp    .shift_chars
+            ;-----------------------------
+            .a_func_call:
+            mov     rdi, [r15 + rbx * 0x08]
+            call    free                                ; remove the string 'func_name'
+            ;-----------------------------
+            mov     rdi, 0x08
+            call    malloc
+            ;-----------------------------
+            mov     [rax], r12                          ; replace with index in code array
+            mov     [r15 + rbx * 0x08], rax             ; finish the update
+            ;-----------------------------
+            .next_iteration:
+            inc     rbx
+            ;-----------------------------
+            jmp    .replace_func_names_with_index
+        .checked_all_tokens:
         ;-----------------------------
         .carryOn:
         inc     r12
@@ -9818,6 +10008,7 @@ create_func_list:
     .leaveProg:
     printLine funcError2, [r15 + r12 * 0x08]
     jmp     exit_error_cleanly
+
 
 dump_func_list:
     push    rbp
