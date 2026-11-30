@@ -31,7 +31,6 @@ wasn't a problem because I had already written several small projects using it.
 once conditional checks & loops were working, it quickly grew from 7/8 operators to 20.
 at this point it was too late to re-start the project in C, so I just carried on!
 
-
 ## Build
 
 Needs:
@@ -61,6 +60,11 @@ Run (always from repo root):
 
     ./echelon -f examples/demos/simple_http_page.ech
 
+## Performance Updates
+
+- **[Direct Function Call Optimisation (v1.0.0)](docs/developer/direct_function_calls/README.md)** 
+  how replacing a runtime `strcmp` function look-up with pre-resolved indexes made call-heavy workloads take up to 35% less time & parallel fib workload up to 14.4x faster when the function table is large
+    
 ## Tested
 
 Valgrind clean (0 leaks & 0 errors) using docker with **Ubuntu**, **Debian**, **Fedora**, **Arch**, **Kali**, **openSUSE** & **Rocky/RHEL** including:
@@ -70,7 +74,7 @@ Valgrind clean (0 leaks & 0 errors) using docker with **Ubuntu**, **Debian**, **
 - 300,365 malloc/free cycles, apprx 5GB allocated
 - 10M index array in place qsort
 - hashset with chained buckets, insert/look-up/delete..
-- unbalanced binary tree, 41 nodes, recursive fib per node (docker: 21 nodes)
+- unbalanced binary tree, 100 nodes, recursive fib per node (docker: 21 nodes)
 - TCP client/server over raw sockets
 - 16 level nested if/else, >300,000 lines of generated source: 10,000 repetitions (docker: 100 repetitions)
 
@@ -87,7 +91,7 @@ a few examples that show what it does & how it does it:
 - [Replacing the running proc with execve](examples/demos/exec_binary.ech) - the envp & argv structs 
   passed to that binary are built in the script, overriding what the parent shell would have passed down.
 - [Parallel fibonacci, 14 forked processes](benchmarks/parallel_fibonacci/) - 399% CPU utilisation,
-  with every child proc Valgrind clean.
+  with every child proc Valgrind clean. (now takes approx 24% less time after the v1.0 function call optimisation).
 - [Hashset torture test](benchmarks/hashset_fixed_bucket/) - 1M nodes forced into 64 fixed buckets,
   apprx 15,625 nodes per bucket, 50% look-ups & deletes with 0 leaks.
 - [16-level nested if/else stress test](benchmarks/nested_if_else/nested_stress_test_README.md) -
@@ -115,6 +119,7 @@ more tests & examples:
 - [Handwritten design notes](docs/design_notes/handwritten_notes/) - the actual planning dev journey, scanned notes
 - [Developer notes](docs/developer/) - lessons learned, optimisation journey, design trade-offs,
   error handling & how to add a new operator
+- [Direct Function Call optimisation](docs/developer/direct_function_calls/README.md) - write-up detailing call_func dispatch speed-up
 
 
 ## License
