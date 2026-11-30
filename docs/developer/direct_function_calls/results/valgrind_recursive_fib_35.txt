@@ -1,0 +1,15 @@
+Thu Nov 26 [16:52:10]$ valgrind -s --track-origins=yes --leak-check=full ./echelon -f /tmp/recursive_fibonacci_35.ech
+==4855== Memcheck, a memory error detector
+==4855== Copyright (C) 2002-2024, and GNU GPL'd, by Julian Seward et al.
+==4855== Using Valgrind-3.24.0 and LibVEX; rerun with -h for copyright info
+==4855== Command: ./echelon -f /tmp/recursive_fibonacci_35.ech
+==4855==
+9227465
+==4855==
+==4855== HEAP SUMMARY:
+==4855==     in use at exit: 0 bytes in 0 blocks
+==4855==   total heap usage: 314 allocs, 314 frees, 12,368 bytes allocated
+==4855==
+==4855== All heap blocks were freed -- no leaks are possible
+==4855==
+==4855== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)

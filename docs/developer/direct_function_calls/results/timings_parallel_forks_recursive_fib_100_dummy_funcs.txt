@@ -1,0 +1,273 @@
+parallel fib(1..36) with 8 forks
+
+PREVIOUS VERSION:
+
+Tue Nov 10 [15:55:10]$ /usr/bin/time -v ./echelon -f /tmp/parallel_fibonacci.ech >/dev/null 
+	Command being timed: "./echelon -f /tmp/parallel_fibonacci.ech"
+	User time (seconds): 847.71
+	System time (seconds): 0.07
+	Percent of CPU this job got: 398%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:33.00
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1904
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 6016
+	Voluntary context switches: 254
+	Involuntary context switches: 294829
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+PREVIOUS VERSION WITH 100 DUMMY FUNCS ADDED:
+
+Tue Nov 10 [16:14:16]$ /usr/bin/time -v ./echelon -f /tmp/parallel_fibonacci.ech >/dev/null 
+	Command being timed: "./echelon -f /tmp/parallel_fibonacci.ech"
+	User time (seconds): 8806.85
+	System time (seconds): 0.57
+	Percent of CPU this job got: 398%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 36:52.51
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2016
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 6172
+	Voluntary context switches: 254
+	Involuntary context switches: 3063460
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+
+SAME TEST USING DIRECT FUNC CALL (2 SEPARATE VERSIONS OF CODE FOR FUNC CALL):
+
+Tue Nov 10 [16:55:43]$ /usr/bin/time -v ./echelon -f /tmp/parallel_fibonacci.ech >/dev/null 
+	Command being timed: "./echelon -f /tmp/parallel_fibonacci.ech"
+	User time (seconds): 609.26
+	System time (seconds): 0.08
+	Percent of CPU this job got: 396%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:33.60
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2020
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 6661
+	Voluntary context switches: 256
+	Involuntary context switches: 216554
+	Swaps: 0
+	File system inputs: 88
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+
+
+CODE INCLUDING 100 DUMMY FUNCTIONS:
+
+```
+func: fib
+
+    dup
+    2 int < break_if          ; base case: fib(0/1) returns 0/1
+
+    dup -- fib call_func
+    swap -- -- fib call_func  +
+    return
+
+func: processDebug            ; expects fork_stage (curr iteration) on top of stack
+    fork_stage 	def_i
+
+    prog_pid peek
+    parent_pid peek
+    proc_id peek
+    fork_stage peek
+    "** FORK # [%d] --> what is the fork() CHILD pid?: [%d] parent_pid is: [%d] process pid: [%d]\n" 4 int printf_p
+    "--------------------------" puts_p
+    return
+
+func: forkProcess             ; updates global PIDs after fork()
+    57 int 1 int sys_call     ; sys_fork
+    proc_id poke
+
+    110 int 1 int sys_call    ; sys_getppid
+    parent_pid poke
+
+    39 int 1 int sys_call     ; sys_getpid
+    prog_pid poke
+    return
+
+func: fib_dummy_1 return
+func: fib_dummy_2 return
+func: fib_dummy_3 return
+func: fib_dummy_4 return
+func: fib_dummy_5 return
+func: fib_dummy_6 return
+func: fib_dummy_7 return
+func: fib_dummy_8 return
+func: fib_dummy_9 return
+func: fib_dummy_10 return
+func: fib_dummy_11 return
+func: fib_dummy_12 return
+func: fib_dummy_13 return
+func: fib_dummy_14 return
+func: fib_dummy_15 return
+func: fib_dummy_16 return
+func: fib_dummy_17 return
+func: fib_dummy_18 return
+func: fib_dummy_19 return
+func: fib_dummy_20 return
+func: fib_dummy_21 return
+func: fib_dummy_22 return
+func: fib_dummy_23 return
+func: fib_dummy_24 return
+func: fib_dummy_25 return
+func: fib_dummy_26 return
+func: fib_dummy_27 return
+func: fib_dummy_28 return
+func: fib_dummy_29 return
+func: fib_dummy_30 return
+func: fib_dummy_31 return
+func: fib_dummy_32 return
+func: fib_dummy_33 return
+func: fib_dummy_34 return
+func: fib_dummy_35 return
+func: fib_dummy_36 return
+func: fib_dummy_37 return
+func: fib_dummy_38 return
+func: fib_dummy_39 return
+func: fib_dummy_40 return
+func: fib_dummy_41 return
+func: fib_dummy_42 return
+func: fib_dummy_43 return
+func: fib_dummy_44 return
+func: fib_dummy_45 return
+func: fib_dummy_46 return
+func: fib_dummy_47 return
+func: fib_dummy_48 return
+func: fib_dummy_49 return
+func: fib_dummy_50 return
+func: fib_dummy_51 return
+func: fib_dummy_52 return
+func: fib_dummy_53 return
+func: fib_dummy_54 return
+func: fib_dummy_55 return
+func: fib_dummy_56 return
+func: fib_dummy_57 return
+func: fib_dummy_58 return
+func: fib_dummy_59 return
+func: fib_dummy_60 return
+func: fib_dummy_61 return
+func: fib_dummy_62 return
+func: fib_dummy_63 return
+func: fib_dummy_64 return
+func: fib_dummy_65 return
+func: fib_dummy_66 return
+func: fib_dummy_67 return
+func: fib_dummy_68 return
+func: fib_dummy_69 return
+func: fib_dummy_70 return
+func: fib_dummy_71 return
+func: fib_dummy_72 return
+func: fib_dummy_73 return
+func: fib_dummy_74 return
+func: fib_dummy_75 return
+func: fib_dummy_76 return
+func: fib_dummy_77 return
+func: fib_dummy_78 return
+func: fib_dummy_79 return
+func: fib_dummy_80 return
+func: fib_dummy_81 return
+func: fib_dummy_82 return
+func: fib_dummy_83 return
+func: fib_dummy_84 return
+func: fib_dummy_85 return
+func: fib_dummy_86 return
+func: fib_dummy_87 return
+func: fib_dummy_88 return
+func: fib_dummy_89 return
+func: fib_dummy_90 return
+func: fib_dummy_91 return
+func: fib_dummy_92 return
+func: fib_dummy_93 return
+func: fib_dummy_94 return
+func: fib_dummy_95 return
+func: fib_dummy_96 return
+func: fib_dummy_97 return
+func: fib_dummy_98 return
+func: fib_dummy_99 return
+func: fib_dummy_100 return
+
+
+_start:
+
+    ;----------- global vars/PIDs
+    0 int proc_id      def_i                ; return value from fork() (0 --> child, >0 --> parent PID)
+    110 int 1 int sys_call parent_pid def_i ; parent PID
+    39  int 1 int sys_call prog_pid  def_i  ; own PID
+    1 int iteration    def_i                ; counter for forking
+
+    parent_pid peek
+    prog_pid peek
+    "** START OF MAIN ** process pid: %d parent_pid is: %d\n" 2 int printf_p
+
+    "Enter the number of times to fork() " puts_p
+    ; read_i num_of_forks def_i   ; un-comment to read user input, but remember to comment line below if you do.
+    7 int num_of_forks def_i     ; fixed for now (14 forks), change to more/less if you need
+
+    ;----------- forking loop: every proc runs this...
+    {
+        forkProcess call_func
+        iteration peek processDebug call_func
+        1 int iteration +=
+    } iteration peek num_of_forks peek <= loop
+
+    ;----------- fibonacci block (ONLY for CHILD procs)
+    1 int counter def_i
+    {
+        {
+            counter peek dup
+            fib call_func swap
+            prog_pid peek
+            "CHILD process pid: [%d] ** FINISHED fibonacci series [%d] ---> [%d]\n" 3 int printf_p
+            1 int counter +=
+        } counter peek 36 int <= loop   ; fibonacci from 1-->25, change this to whatever you want
+
+        "ending now.." puts_p
+        0 int exit                      ; end prog using 'exit'
+    } proc_id peek 0 int == if          ; only if we never forked (proc_id == 0) (CHILD PROC)
+
+    ;----------- parent waiting loop (NO CHILD PROCS)
+    0 int sys_wait_ret_val def_i
+    {
+        0 int                           ; r8  = stops valgrind from moaning!?!
+        0 int                           ; r10 = *usage (NULL)
+        0 int                           ; rdx = options (0 = blocking)
+        0 int                           ; rsi = *stat_addr (NULL)
+       -1 int                           ; rdi = -1 (wait for any child)
+        61 int                          ; sys_wait4
+        6 int sys_call
+        sys_wait_ret_val =              ; update this var from syscall & then test it
+    } sys_wait_ret_val peek -10 int != loop   ; -10 = no more children/error
+```    
