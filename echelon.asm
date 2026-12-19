@@ -721,6 +721,7 @@ main:
     mov     byte [ascii_esc_table + 0x76], 0x0b     ; '\v' (vert tab)
     mov     byte [ascii_esc_table + 0x66], 0x0c     ; '\f' (form feed)
     mov     byte [ascii_esc_table + 0x72], 0x0d     ; '\r' (carriage ret)
+    mov     byte [ascii_esc_table + 0x78], 0x1b     ; '\x' (use "\x" instead of "\x1b")
     ;mov    byte [ascii_esc_table + 0x22], 0x22     ; '\"' --> '"' ; leave for now, fix another time
     mov     byte [ascii_esc_table + 0x5c], 0x5c     ; '\\' --> '\'
     ;----------------------------------
@@ -4273,7 +4274,7 @@ dummy_func:                 ; does... exaclty.... nothing...
 
 fflush_op:
     mov     rdi, [stdout]   ; or xor rdi, rdi for all streams
-    call    fflush
+    call_libc fflush
     ;-----------------------
     xor     ebx, ebx
     ret
@@ -5118,7 +5119,7 @@ set_env_var:
     mov     rdx, [r11 - 0x10]
     sub     qword [rts_tos], 0x10
     ;-------------------------
-    call    setenv
+    call_libc   setenv
     ;-------------------------
     mov     rbx, [rts_tos]
     mov     [rbx], rax
@@ -5241,7 +5242,7 @@ get_epoch:              ; top of stack <= 0 returns epoch, >0 = time in 16 bytes
     ;----------------------------
     ret
     .prepare_for_error:
-    mov     rdi, operator_96
+    mov     rsi, operator_96
     jmp     error_need_1_operand
 
 malloc_bytes:
@@ -5737,6 +5738,7 @@ value_at_index:         ; looking at the RTS, use the top index to make a copy o
     mov     r8, [r9]                    ; grab top integer index
     sub     r9, 0x08                    ; r9 = index[0]
     ;---------------------------------
+    call    elements_in_stack
     lea     rdx, [rax - 0x02]           ; max/upper limit
     xor     rbx, rbx
     test    r8, r8                      ; r8 < 0 ?
@@ -9107,7 +9109,7 @@ shift_forward_top_N:
     mov     rbp, rsp
     ;------------------------------
     mov     rsi, [rts_tos]
-    cmp     rdi, rts
+    cmp     rsi, rts
     jle     .prepare_for_error
     mov     rdi, [rsi]
     ;------------------------------
@@ -9978,10 +9980,10 @@ create_func_list:
             ;-----------------------------
             .a_func_call:
             mov     rdi, [r15 + rbx * 0x08]
-            call    free                                ; remove the string 'func_name'
+            call_libc free                              ; remove the string 'func_name'
             ;-----------------------------
             mov     rdi, 0x08
-            call    malloc
+            call_libc malloc
             ;-----------------------------
             mov     [rax], r12                          ; replace with index in code array
             mov     [r15 + rbx * 0x08], rax             ; finish the update
@@ -10337,7 +10339,7 @@ delete_user_graph:                  ; expets 16 byte hashset datatype on top of 
     ;----------------------------
     ret
     .prepare_for_error:
-    mov     rsi, operator_187
+    mov     rsi, operator_234
     jmp     error_need_1_operand
 
 
@@ -13089,7 +13091,7 @@ del_base_ptr_clear:
 rand_string_batch:
     ;-----------------------
     cmp     qword [rts_tos], rts
-    jle      .prepare_for_error
+    jle     .prepare_for_error
     mov     r12, [rts_tos]
     mov     r13, [r12]              ; count
     ;-----------------------
