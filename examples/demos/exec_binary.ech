@@ -51,7 +51,7 @@
 ;
 ; ./cBasicProg `ls -l /tmp`
 ;
-; [5] RUN: ./echelon -f examples/demos/regex_operators.ech
+; [5] RUN: ./echelon -f examples/demos/exec_binary.ech
 ;
 ;------------------------------------------------------------------------------;
 
