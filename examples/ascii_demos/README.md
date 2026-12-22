@@ -24,6 +24,8 @@ this is probably my favourite. bouncing ascii-banner, with large rotating cube o
 ./echelon -f examples/ascii_demos/bouncing_banner_1_large_cube.ech
 ```
 
+---
+
 ### `bouncing_logo_1_cube_moving.ech` - bouncing logo, moving cube & scroller
 
 bouncing ascii-logo, with large rotating cube, moving across the centre of the screen - going in front & behind it! a typing message at the top & scrolling message at the bottom.
@@ -33,6 +35,8 @@ bouncing ascii-logo, with large rotating cube, moving across the centre of the s
 ```bash
 ./echelon -f examples/ascii_demos/bouncing_logo_1_cube_moving.ech
 ```
+
+---
 
 ### `bouncing_banner_opt.ech` - bouncing banner & scroller
 
@@ -44,6 +48,8 @@ this is the optimised version. bouncing ascii-logo, a typing message at the top 
 ./echelon -f examples/ascii_demos/bouncing_banner_opt.ech
 ```
 
+---
+
 ### `matrix_rain.ech` - matrix rain
 
 green-ish classic matrix style rain!
@@ -53,6 +59,8 @@ green-ish classic matrix style rain!
 ```bash
 ./echelon -f examples/ascii_demos/matrix_rain.ech
 ```
+
+---
 
 ### `rotate_3_cubes.ech` - 3 x spinning 3D cubes
 
