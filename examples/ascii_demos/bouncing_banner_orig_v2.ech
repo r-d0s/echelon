@@ -1,0 +1,288 @@
+;--------------------------------------------------------------------
+; original un-optimised version of the bouncing banner program.
+; I wrote this just to get it working & see if it moved as I wanted.
+; this code only uses vars & no stack pointers. this version copies
+; only non-space chars for performance.
+;
+; added a check in the copy loop & only copied non-space chars
+;
+; RUN:
+;     ./echelon -f examples/ascii_demos/bouncing_banner_orig_v2.ech
+;--------------------------------------------------------------------
+
+func: start_bounce
+
+    {
+        ;-------------------------------------
+        ; fill screen buffer with spaces ' '
+        ;-------------------------------------
+        screen_buf peek 32 int screen_bytes peek fill_mem   ; fill screen buffer with spaces ' '
+
+        ;-------------------------------------
+        ; at end of each row (nl_index) put '\n'
+        ;-------------------------------------
+        0 int row_index =                                   ; at end of each row put '\n'
+        {
+            screen_buf peek row_index peek nl_index peek * + screen_w peek +
+            10 int
+            [poke_8]
+
+            1 int row_index +=
+        } row_index peek screen_h peek < loop
+
+        ;-------------------------------------------------------
+        ; update screen buffer with banner (75x29) chars
+        ; from --> top_x & top_y, ONLY when char != ' ' (space)
+        ;-------------------------------------------------------
+        0 int row_y =
+        {
+            top_y peek row_y peek + write_y =
+            0 int col_x =
+            {
+                top_x peek col_x peek + write_x =
+                {
+                    banner_ptr peek row_y peek banner_w peek * + col_x peek + [peek_8] tmp_ch =
+                    {
+                        screen_buf peek write_y peek nl_index peek * +
+                        write_x peek + tmp_ch peek [poke_8]
+                    } tmp_ch peek 32 int != if                  ; copy non-space char
+                } write_x peek 0 int >= write_x peek screen_w peek < &&
+                  write_y peek 0 int >= && write_y peek screen_h peek < && if
+
+                1 int col_x +=
+            } col_x peek banner_w peek < loop
+
+            1 int row_y +=
+        } row_y peek banner_h peek < loop
+
+
+        0 int index =                ; bottom scroll text LEFT <----- RIGHT
+        {
+            scroll_x peek index peek + write_x =
+            {
+                screen_buf peek bottom_msg_row peek nl_index peek * +   ; index [bottom_msg_row]
+                write_x peek + down_msg_ptr peek index peek + [peek_8]
+                [poke_8]
+            } write_x peek 0 int >= write_x peek screen_w peek < && if
+
+            1 int index +=
+        } index peek down_msg_len peek < loop
+
+        1 int scroll_frame +=   ; re-set after full string passes left border < 0
+        {
+            0 int scroll_frame =
+            1 int scroll_x -=
+            {
+                screen_w peek scroll_x =
+            } scroll_x peek down_msg_len peek + 1 int - 0 int < if
+        } scroll_frame peek scroll_every peek >= if
+
+        ;------------------------------------------------------
+        ; top message uses flashing char '_' on row top_msg_row
+        ;------------------------------------------------------
+        1 int flash_frame +=
+
+        0 int index =
+        {
+            msg_start_x peek index peek + write_x =
+            {
+                screen_buf peek
+                top_msg_row peek nl_index peek * +
+                write_x peek +
+                up_msg_ptr peek index peek + [peek_8]
+                [poke_8]
+            } write_x peek 0 int >= write_x peek screen_w peek < && if
+
+            1 int index +=
+        } index peek visible_len peek < loop
+
+        ;-----------------------
+        ; flashing '_' cursor
+        ;-----------------------
+        {
+            msg_start_x peek visible_len peek + write_x =
+            {
+                screen_buf peek
+                top_msg_row peek nl_index peek * +
+                write_x peek +
+                cursor_ch peek  ;toggle every 5 frames: flash_frame % 10 < 5
+                [poke_8]
+            } write_x peek 0 int >= write_x peek screen_w peek < && if
+        } flash_frame peek 10 int % 5 int < if
+
+        ;-------------------------------------
+        ; only display chars up to up_msg_len
+        ;-------------------------------------
+        1 int top_msg_frames +=
+        {
+            0 int top_msg_frames =
+            {
+                1 int visible_len +=
+            } visible_len peek up_msg_len peek < if ; visible_len inc here & only allows to display this num of chars
+        } top_msg_frames peek type_every peek >= if ; show char up to up_msg_len, 1 char every 2 frames (type_every var)
+
+        {
+            1 int lock_top_msg +=
+            {                               ; freeze completed on top line msg, then reset
+                0 int lock_top_msg =
+                1 int visible_len =
+                0 int top_msg_frames =
+                0 int flash_frame =
+            } lock_top_msg peek freeze_top_msg peek type_every peek * >= if
+        } visible_len peek up_msg_len peek >= if
+
+        ; for every 'colour_every' frames, update colour_buf & change bytes (31..37 & then 91..97)
+        1 int colour_frame +=
+        {
+            0 int colour_frame =
+            1 int colour_index +=
+            {   0 int colour_index =   } colour_index peek 14 int >= if
+
+            {
+                colour_buf peek 2 int + dup 57 int [poke_8] ; bright colours (91..97) byte[2]='9' (57), byte[3]='1'..'7'
+                ++ 49 int colour_index peek + 7 int - [poke_8]
+            }else{
+                colour_buf peek 2 int + dup 51 int [poke_8] ; reg colour (31..37) byte[2]='3' (51), byte[3]='1'..'7'
+                ++ 49 int colour_index peek + [poke_8]
+            } colour_index peek 7 int >= if
+
+            colour_bytes peek
+            colour_buf peek
+            1 int 1 int
+            4 int sys_call pop
+        } colour_frame peek colour_every peek >= if
+
+        home_bytes peek
+        home_buf peek
+        1 int 1 int
+        4 int sys_call pop  ; set the home cursor
+
+        screen_bytes peek
+        screen_buf peek
+        1 int 1 int
+        4 int sys_call pop  ; display whole buffer
+
+        ;0 int sleep_curr peek sleep pop       ; pause output by reading sleep_curr. sleep_every is inc/dec amount
+        sleep_every peek sleep_curr +=
+
+        {
+            sleep_max peek sleep_curr =
+            0 int sleep_every peek - sleep_every =
+        } sleep_curr peek sleep_max peek > if  ; reached max? then negate sleep_every
+
+        {
+            sleep_min peek sleep_curr =
+            0 int sleep_every peek - sleep_every =
+        } sleep_curr peek sleep_min peek < if  ; reached min? then negate sleep_every
+
+        direc_x peek top_x +=       ; update new co-ords for (x,y)
+        direc_y peek top_y +=
+
+        {
+            0 int top_x =
+            0 int direc_x peek - direc_x =
+        } top_x peek 0 int < if     ; handle bounce for LHS border
+
+        {
+            0 int top_y =
+            0 int direc_y peek - direc_y =
+        } top_y peek 0 int < if     ; handle bounce for TOP border
+
+        {
+            max_x_allowed peek top_x =
+            0 int direc_x peek - direc_x =
+        } top_x peek max_x_allowed peek > if    ; handle bounce for RHS border
+
+        {
+            max_y_allowed peek top_y =
+            0 int direc_y peek - direc_y =
+        } top_y peek max_y_allowed peek > if    ; handle bounce for BOTTOM border
+
+        1 int frame +=
+    } frame peek 10000 int < loop    ; frames = iterations
+
+    "\x[0m" puts_p
+    "\x[41;1H" puts_p fflush        ; fix terminal
+
+    return
+
+_start:
+
+    0 int frame def_i
+
+    ; terminal display area = 140 cols * 40 rows
+    140  int screen_w     def_i
+    40   int screen_h     def_i
+    141  int nl_index     def_i     ; where to place newline '\n' char
+    5640 int screen_bytes def_i     ; (140 chars + '\n') * 40 --> 5640 bytes
+
+    "the code for this demo was written in 'echelon' RPN... 140 x 40 screen displayed using syscalls..." dup up_msg_ptr def_i
+    len_str up_msg_len def_i
+
+    "a bouncing banner & scrolling demo using ascii art written with my calculator project! i hope you like it! :)   " dup down_msg_ptr def_i
+    len_str down_msg_len def_i
+
+    1  int top_msg_row    def_i
+    38 int bottom_msg_row def_i
+
+    ; bottom msg scroll vars
+    140 int scroll_x     def_i
+    0   int scroll_frame def_i
+    2   int scroll_every def_i
+
+    1  int msg_start_x    def_i     ; start writing +n cols from left border (R --> L)
+    1  int visible_len    def_i     ; num of chars up_msg_ptr visible (1 -> up_msg_len)
+    0  int top_msg_frames def_i
+    2  int type_every     def_i     ; top msg write only after every 'n' frames
+    0  int lock_top_msg   def_i
+    40 int freeze_top_msg def_i     ; hold top msg for num cycles
+    95 int cursor_ch      def_i     ; flashing '_' (ascii 95)
+    0  int flash_frame    def_i
+
+    3 int  home_bytes def_i
+    "\x[H" home_buf   def_i
+
+    5 int    colour_bytes def_i ; coluor bytes index order: 'ESC', '[', '3' 'digit', 'm'
+    "\x[31m" colour_buf   def_i
+
+    "examples/ascii_demos/banner.dat" read_file banner_ptr def_i    ; load banner frm banner.dat --> banner_ptr
+    75 int banner_w def_i
+    29 int banner_h def_i
+
+    screen_bytes peek mem_alloc screen_buf def_i
+
+    5 int top_x   def_i     ; top left indexes [x],[y]
+    2 int top_y   def_i
+    1 int direc_x def_i     ; move each frame direction x & y
+    1 int direc_y def_i
+
+    screen_w peek banner_w peek - max_x_allowed def_i   ; max allowed top-left co-ords: (screen_w - banner_w)
+    screen_h peek banner_h peek - max_y_allowed def_i   ; max allowed top-left co-ords: (screen_h - banner_h)
+
+    0  int colour_index def_i       ; cycle colours every colour_every frames [0..13] --> ascii (31..37) (91..97)
+    0  int colour_frame def_i
+    40 int colour_every def_i
+
+    20000000 int sleep_curr  def_i     ; nano-secs for sleep cmd. use sleep_curr, others are limits/inc amounts
+    250000   int sleep_every def_i
+    3500000  int sleep_min   def_i
+    40000000 int sleep_max   def_i
+
+    0 int  6 int dup_n              ; set 7 int vars to 0
+    row_index def_i  row_y def_i
+    col_x     def_i  write_y def_i
+    write_x   def_i  tmp_ch def_i
+    index     def_i
+
+    "\x[2J" puts_p          ; clear screen
+    1 int use_bold def_i    ; 1 = bold, 0 = normal/reg (change THIS value to switch)
+    {   "\x[1m" puts_p   } use_bold peek 0 int != if    ; set bold
+
+    fflush
+
+    start_bounce call_func
+
+    screen_buf peek pop_free
+    banner_ptr peek pop_free
+
+

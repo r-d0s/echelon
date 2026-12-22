@@ -1,0 +1,93 @@
+;-------------------------------------------------------------
+; i took the well known demo-scene ascii plasma effect
+; C code & directly ported it to echelon.
+;
+; this can be easily optimised by using stack-pointers bp_0..7
+;
+; RUN:
+;     ./echelon -f examples/ascii_demos/plasma_gen.ech
+;-------------------------------------------------------------
+
+_start:
+
+    100 int width  def_i
+    30  int height def_i
+
+    " .:-=+*#%@" ramp def_i
+
+    15 int mem_alloc pallet def_i
+
+    pallet peek dup 17 int [poke_8]
+    ++ dup 18 int [poke_8]
+    ++ dup 19 int [poke_8]
+    ++ dup 20 int [poke_8]
+    ++ dup 21 int [poke_8]
+    ++ dup 57 int [poke_8]
+    ++ dup 93 int [poke_8]
+    ++ dup 129 int [poke_8]
+    ++ dup 165 int [poke_8]
+    ++ dup 201 int [poke_8]
+    ++ dup 207 int [poke_8]
+    ++ dup 213 int [poke_8]
+    ++ dup 219 int [poke_8]
+    ++ dup 225 int [poke_8]
+    ++     231 int [poke_8]
+
+    0  float time     def_f
+    10 int   ramp_len def_i
+    15 int   pal_len  def_i
+
+    "\x[?25l\x[2J" printf
+
+    0 int      y def_i     0 int    x def_i
+    0 float   ny def_f     0 float nx def_f
+    0 float   v1 def_f     0 float v2 def_f   0 float v3 def_f
+    0 float   cx def_f     0 float cy def_f
+    0 float norm def_f
+
+    0 int char_index def_i   0 int pal_index def_i
+    0 int loop_var   def_i
+    {
+        "\x[H" printf fflush
+        {
+            y peek i_float height peek i_float /f ny =
+            {
+                x peek i_float width peek i_float /f nx =
+                nx peek 10.0 float *f time peek +f sin v1 =
+
+                10.0 float  nx peek time peek 0.5 float  *f sin *f ny peek time peek
+                0.33 float *f cos *f +f *f time peek +f sin v2 =
+
+                nx peek 0.5 float time peek 0.2 float *f sin *f +f cx =
+                ny peek 0.5 float time peek 0.3 float *f cos *f +f cy =
+
+                100.0 float cx peek 0.5 float -f cx peek 0.5 float -f *f cy peek 0.5 float -f cy peek 0.5 float
+                -f *f +f *f 1.0 float +f sqrt time peek +f sin v3 =
+
+                v1 peek v2 peek v3 peek +f +f 3.0 float +f 6.0 float /f norm =
+
+                { 0.0 float norm = } norm peek 0 float < if
+                { 0.999 float norm = } norm peek 0.999 float > if
+
+                norm peek ramp_len peek i_float *f fl_int char_index =
+                norm peek pal_len  peek i_float *f fl_int pal_index =
+                ramp peek char_index peek + [peek_8]
+                pallet peek pal_index peek + [peek_8] "\x[38;5;%dm%c" printf fflush pop pop     ; params: colour, char
+
+                1 int x +=
+            } x peek width peek < loop
+            0 int x =
+            nl                          ; end of line
+            1 int y +=
+        } y peek height peek < loop
+
+        0 int y =
+        0.08 float time +=f
+        0 int 12000000 int sleep pop    ; delay per frame
+        1 int loop_var +=
+    } loop_var peek 500 int < loop      ; frames/num of iterations.
+
+    "\x[0m\x[?25h" printf fflush
+
+    pallet peek pop_free
+

@@ -1,0 +1,228 @@
+;---------------------------------------------------------------
+; used Servet Gulnarugi's C code (3D cube) to write this script
+; https://github.com/tarantino07/cube.c/blob/master/cube.c
+;
+; RUN:
+;     ./echelon -f examples/ascii_demos/rotate_3_cubes.ech
+;---------------------------------------------------------------
+
+func: calculateX
+
+    A peek dup sin swap cos     ; sin(A), cos(A)
+    B peek sin                  ; sin(A), cos(A), sin(B)
+    C peek dup sin swap cos     ; sin(A), cos(A), sin(B), sin(C), cos(C)
+
+    ; stack pointers: bp_7  bp_6  bp_5  bp_4    bp_3    bp_2    bp_1    bp_0
+    push_bp         ; i,    j,    k,    sin(A), cos(A), sin(B), sin(C), cos(C)
+
+    bp_6 bp_4 *f bp_2 *f bp_0 *f
+    bp_5 bp_3 *f bp_2 *f bp_0 *f -f
+    bp_6 bp_3 *f bp_1 *f +f
+    bp_5 bp_4 *f bp_1 *f +f
+    bp_7 B peek cos *f bp_0 *f +f
+
+    7 int [value_at] 7 int pop_n    ; tidy up
+
+    pop_bp
+    return
+
+func: calculateY
+
+    A peek dup sin swap cos     ; sin(A), cos(A)
+    B peek sin                  ; sin(A), cos(A), sin(B)
+    C peek dup sin swap cos     ; sin(A), cos(A), sin(B), sin(C), cos(C)
+
+    ; stack pointers: bp_7  bp_6  bp_5  bp_4    bp_3    bp_2    bp_1    bp_0
+    push_bp         ; i,    j,    k,    sin(A), cos(A), sin(B), sin(C), cos(C)
+
+    bp_6 bp_3 *f bp_0 *f
+    bp_5 bp_4 *f bp_0 *f +f
+    bp_6 bp_4 *f bp_2 *f bp_1 *f -f
+    bp_5 bp_3 *f bp_2 *f bp_1 *f +f
+    bp_7 B peek cos *f bp_1 *f -f
+
+    7 int [value_at] 7 int pop_n    ; tidy up
+    pop_bp
+    return
+
+func: calculateZ
+
+    A peek B peek dup cos
+
+    ; stack pointers: bp_5  bp_4  bp_3  bp_2  bp_1  bp_0
+    push_bp         ; i,    j,    k,    A,    B,    cos(B)
+
+    bp_3 bp_2 cos *f bp_0 *f
+    bp_4 bp_2 sin *f bp_0 *f -f
+    bp_5 bp_1 sin *f +f
+
+    4 int [value_at] 4 int pop_n    ; tidy_up
+
+    pop_bp
+    return
+
+
+func: calculateForSurface ;
+    push_bp     ; bp_3   bp_2   bp_1   bp_0
+                ; cubeX, cubeY, cubeZ, ch
+
+    bp_3 bp_2 bp_1 calculateX call_func x =
+    bp_3 bp_2 bp_1 calculateY call_func y =
+    bp_3 bp_2 bp_1 calculateZ call_func distanceFromCam peek +f z =
+
+    1.0 float z peek /f     ; ooz
+
+    push_bp     ; bp_5,  bp_4,  bp_3   bp_2   bp_1   bp_0
+                ; cubeX, cubeY, cubeZ, ch,    param, ooz
+
+    width peek 2 int / i_float
+    horizontalOffset peek +f        ; cube pos to shift x axis +/-
+    K1 peek bp_0 *f x peek *f 2.0 float *f +f fl_int xp def_i
+
+    height peek 2 int / i_float
+    verticalOffset peek +f          ; cube pos to shift y axis +/-
+    K1 peek bp_0 *f y peek *f +f fl_int yp def_i
+
+    {
+        xp peek yp peek width peek 1 int + * + idx def_i
+        {
+            zBuffer peek idx peek 8 int * + bp_0 [poke_64]
+            buffer peek idx peek + bp_2 [poke_8]
+        } bp_0 zBuffer peek idx peek 8 int * + [peek_64] > if
+    } xp peek 0 int >= xp peek width peek < &&
+      yp peek 0 int >= && yp peek height peek < && if
+
+    clear
+    pop_bp pop_bp   ; 2 frames were pushed
+    return
+
+func: rotate_cube
+
+    -cubeWidth peek cubeX =
+    {
+        -cubeWidth peek cubeY =
+        {
+            cubeX peek cubeY peek -cubeWidth peek 64 int                calculateForSurface call_func
+            cubeWidth peek cubeY peek cubeX peek 63 int                 calculateForSurface call_func
+            -cubeWidth peek cubeY peek cubeX peek -1.0 float *f 126 int calculateForSurface call_func
+            cubeX peek -1.0 float *f cubeY peek cubeWidth peek 42 int   calculateForSurface call_func
+            cubeX peek -cubeWidth peek  cubeY peek -1.0 float *f 59 int calculateForSurface call_func
+            cubeX peek cubeWidth peek cubeY peek 43 int                 calculateForSurface call_func
+            incrementSpeed peek cubeY +=f
+        } cubeY peek cubeWidth peek <f loop
+
+        incrementSpeed peek cubeX +=f
+    } cubeX peek cubeWidth peek <f loop
+    return
+
+_start:         ; removed sleep cmd, the calcs take long enough without needing sleep
+
+    0 int main_loop_iteration def_i
+
+    0 float 14 int dup_n    ; push 15 * 0 on stack for init vars
+
+    A def_f          B def_f          C def_f
+
+    A1_temp def_f    B1_temp def_f    C1_temp def_f  ; need for tracking current angles for all cubes
+    A2_temp def_f    B2_temp def_f    C2_temp def_f
+    A3_temp def_f    B3_temp def_f    C3_temp def_f
+
+    x def_f          y def_f          z def_f
+
+    20  float cubeWidth  def_f
+    -20 float -cubeWidth def_f
+    110 int width  def_i
+    30  int height def_i
+
+    26640 int mem_alloc zBuffer def_i   ; (110 + 1) * 30 * 8 --> allocate 26640
+    3331  int mem_alloc buffer  def_i   ; (110 + 1) * 30 + 1 --> allocate 3331
+
+    100 float distanceFromCam def_f
+    0.0 float horizontalOffset def_f
+    -0.5 float verticalOffset def_f
+
+    35.0 float K1 def_f
+    1.0  float incrementSpeed def_f
+
+    0 float cubeX def_f
+    0 float cubeY def_f
+
+    "\x[2J\x[H" puts_p fflush           ; clr screen & pos cursor
+
+    0 int row_loop def_i
+    {
+        buffer  peek 32 int 3331  int fill_mem
+        zBuffer peek 0  int 26640 int fill_mem
+
+        0 int row_loop =
+        {                               ; add newline '\n' at end of each row
+            buffer peek
+            row_loop peek width peek 1 int + * width peek + +
+            10 int [poke_8]
+            1 int row_loop +=
+        } row_loop peek height peek < loop
+
+        ; null-term '\0' at the very end
+        buffer peek height peek width peek 1 int + * + 0 int [poke_8]
+
+        ; 1st cube (LHS biggest)
+        A1_temp peek A =
+        B1_temp peek B =
+        C1_temp peek C =
+        20 float cubeWidth =
+        -20 float -cubeWidth =
+        -1.35 float cubeWidth peek *f horizontalOffset =
+        rotate_cube call_func
+
+        ; 2nd cube (MID medium)
+        A2_temp peek A =
+        B2_temp peek B =
+        C2_temp peek C =
+        12 float cubeWidth =
+        -12 float -cubeWidth =
+        1.15 float cubeWidth peek *f horizontalOffset =
+        rotate_cube call_func
+
+        ; 3rd cube (RHS smallest)
+        A3_temp peek A =
+        B3_temp peek B =
+        C3_temp peek C =
+        8 float cubeWidth =
+        -8 float -cubeWidth =
+        5.1 float cubeWidth peek *f horizontalOffset =
+        rotate_cube call_func
+
+        ; home cursor
+        3 int "\x[H"
+        1 int 1 int
+        4 int sys_call pop
+
+        ; write whole buffer
+        3331 int buffer peek
+        1 int 1 int
+        4 int sys_call pop
+
+        ; 1st cube LHS inc params (slow)
+        0.05 float A1_temp +=f
+        0.05 float B1_temp +=f
+        0.02 float C1_temp +=f
+
+        ; 2nd cube MID inc params (medium)
+        0.08 float A2_temp +=f
+        0.08 float B2_temp +=f
+        0.03 float C2_temp +=f
+
+        ; 3rd cube RHS inc params (fast & spin opposite to other)
+        -0.2  float A3_temp +=f
+        -0.2  float B3_temp +=f
+        -0.04 float C3_temp +=f
+
+        1 int main_loop_iteration +=
+     } main_loop_iteration peek 500 int < loop
+
+     zBuffer peek pop_free      ; deallocate heap mem
+     buffer peek pop_free
+
+     "\x[0m\x[?25h" puts_p
+     "\x[31;1H" puts_p fflush
+     ;dump_rts

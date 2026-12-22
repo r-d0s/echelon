@@ -1,0 +1,497 @@
+;-----------------------------------------------------------------------
+; single rotating cube behind & front of bouncing 48x7 banner
+; cube code taken from Servet Gulnaroglu's 3D cube C prog
+;
+; RUN:
+;     ./echelon -f examples/ascii_demos/bouncing_logo_1_cube_fixed.ech
+;-----------------------------------------------------------------------
+
+func: calculateX
+
+    A peek dup sin swap cos     ; sin(A), cos(A)
+    B peek sin                  ; sin(A), cos(A), sin(B)
+    C peek dup sin swap cos     ; sin(A), cos(A), sin(B), sin(C), cos(C)
+
+                    ; bp_7  bp_6  bp_5  bp_4    bp_3    bp_2    bp_1    bp_0
+    push_bp         ; i,    j,    k,    sin(A), cos(A), sin(B), sin(C), cos(C)
+
+    bp_6 bp_4 *f bp_2 *f bp_0 *f
+    bp_5 bp_3 *f bp_2 *f bp_0 *f -f
+    bp_6 bp_3 *f bp_1 *f +f
+    bp_5 bp_4 *f bp_1 *f +f
+    bp_7 B peek cos *f bp_0 *f +f
+
+    7 int [value_at] 7 int pop_n    ; tidy up
+
+    pop_bp
+    return
+
+func: calculateY
+
+    A peek dup sin swap cos     ; sin(A), cos(A)
+    B peek sin                  ; sin(A), cos(A), sin(B)
+    C peek dup sin swap cos     ; sin(A), cos(A), sin(B), sin(C), cos(C)
+
+                    ; bp_7  bp_6  bp_5  bp_4    bp_3    bp_2    bp_1    bp_0
+    push_bp         ; i,    j,    k,    sin(A), cos(A), sin(B), sin(C), cos(C)
+
+    bp_6 bp_3 *f bp_0 *f
+    bp_5 bp_4 *f bp_0 *f +f
+    bp_6 bp_4 *f bp_2 *f bp_1 *f -f
+    bp_5 bp_3 *f bp_2 *f bp_1 *f +f
+    bp_7 B peek cos *f bp_1 *f -f
+
+    7 int [value_at] 7 int pop_n    ; tidy up
+    pop_bp
+    return
+
+func: calculateZ
+
+    A peek B peek dup cos
+                    ; bp_5  bp_4  bp_3  bp_2  bp_1  bp_0
+    push_bp         ; i,    j,    k,    A,    B,    cos(B)
+
+    bp_3 bp_2 cos *f bp_0 *f
+    bp_4 bp_2 sin *f bp_0 *f -f
+    bp_5 bp_1 sin *f +f
+
+    4 int [value_at] 4 int pop_n    ; tidy_up
+
+    pop_bp
+    return
+
+func: calculateForSurface ;
+    push_bp     ; bp_3   bp_2   bp_1   bp_0
+                ; cubeX, cubeY, cubeZ, ch
+
+    bp_3 bp_2 bp_1 calculateX call_func x =
+    bp_3 bp_2 bp_1 calculateY call_func y =
+    bp_3 bp_2 bp_1 calculateZ call_func distanceFromCam peek +f z =
+
+    1.0 float z peek /f     ; ooz
+
+    push_bp     ; bp_5,  bp_4,  bp_3    bp_2  bp_1   bp_0
+                ; cubeX, cubeY, cubeZ,  ch,   param, ooz
+
+    screen_w peek 2 int / i_float
+    K1 peek bp_0 *f x peek *f 2.0 float *f +f fl_int xp =
+
+    screen_h peek 2 int / i_float
+    K1 peek bp_0 *f y peek *f +f fl_int yp =
+
+    xp peek yp peek nl_index peek * + idx =
+
+    {
+        {
+            {
+                zBuffer peek idx peek 8 int * + bp_0 [poke_64]
+                screen_buf peek idx peek + bp_2 [poke_8]
+            } bp_0 zBuffer peek idx peek 8 int * + [peek_64] > if
+        } xp peek 0 int >= xp peek screen_w peek < && yp peek 0 int >= && yp peek screen_h peek < && if
+    } idx peek 0 int >= idx peek screen_bytes peek < && if
+
+    clear
+    pop_bp pop_bp   ; 2 frames were pushed
+    return
+
+func: draw_cube_big
+
+    zBuffer peek 0 int zBuffer_bytes peek fill_mem
+
+    -cubeWidth peek cubeX =
+    {
+        -cubeWidth peek cubeY =
+        {
+            cubeX peek cubeY peek -cubeWidth peek 64 int                calculateForSurface call_func
+            cubeWidth peek cubeY peek cubeX peek 63 int                 calculateForSurface call_func
+            -cubeWidth peek cubeY peek cubeX peek -1.0 float *f 126 int calculateForSurface call_func
+            cubeX peek -1.0 float *f cubeY peek cubeWidth peek 42 int   calculateForSurface call_func
+            cubeX peek -cubeWidth peek  cubeY peek -1.0 float *f 59 int calculateForSurface call_func
+            cubeX peek cubeWidth peek cubeY peek 43 int                 calculateForSurface call_func
+
+            incrementSpeed peek cubeY +=f
+        } cubeY peek cubeWidth peek <f loop
+
+        incrementSpeed peek cubeX +=f
+    } cubeX peek cubeWidth peek <f loop
+
+    0.05 float A +=f
+    0.05 float B +=f
+    0.01 float C +=f
+
+    return
+
+func: start_bounce
+
+    top_msg_index peek dup [peek_64] up_msg_len =
+    8 int + [peek_64] up_msg_ptr =
+
+    {   ;-------------------------------------
+        ; fill screen buffer with spaces ' '
+        ;-------------------------------------
+        screen_buf peek 32 int screen_bytes peek fill_mem
+
+        ;-------------------------------------
+        ; at end of each row (nl_index) put '\n'
+        ;-------------------------------------
+        0 int row_index =
+        {
+            screen_buf peek row_index peek nl_index peek * + screen_w peek +
+            10 int [poke_8]
+
+            1 int row_index +=
+        } row_index peek screen_h peek < loop
+
+        ;-------------------------------------
+        ; draw rotating cube BEHIND banner
+        ;-------------------------------------
+        { draw_cube_big call_func } fg_bg_toggle peek if
+
+        ;--------------------------------------------------
+        ; update screen buffer with banner (48x7) chars
+        ; from --> top_x & top_y
+        ;--------------------------------------------------
+        ;bp_7          bp_6             bp_5             bp_4        bp_3          bp_2    bp_1           bp_0 (pos_y)
+        nl_index peek  screen_buf peek  banner_ptr peek  top_y peek  banner_h peek 0 int   banner_w peek  0 int
+        push_bp
+
+        {
+            bp_4 bp_0 + [bp_2]              ; top_y + pos_y -> screen_write_y
+            bp_5 bp_0 bp_1 * +              ; src = banner_ptr + pos_y * banner_w
+            bp_6 bp_2 bp_7 * + top_x peek + ; dest = screen_buf + screen_write_y * nl_index + top_x
+
+            bp_1                            ; count = banner_w (48 bytes)
+            copy_bytes                      ; pass to operator --> src, dest, num bytes
+            bp_0 1 int + [bp_0]
+        } bp_0 bp_3 < loop
+
+        pop_bp clear
+
+        ;-------------------------------------
+        ; draw rotating cube IN FRONT banner
+        ;-------------------------------------
+        { draw_cube_big call_func } fg_bg_toggle peek ! if
+
+        ;--------------------------------------------------------------
+        ; bottom scroll text LEFT <----- RIGHT. use row bottom_msg_row
+        ;--------------------------------------------------------------
+        ;bp_7           bp_6                 bp_5             bp_4               bp_3          bp_2           bp_1                 bp_0 msg_index
+        nl_index peek   bottom_msg_row peek  screen_buf peek  down_msg_len peek  screen_w peek scroll_x peek  screen_write_x peek  0 int
+        push_bp
+
+        {
+            bp_2 bp_0 + [bp_1]
+            {
+                bp_5 bp_6 bp_7 * +
+                bp_1 + down_msg_ptr peek bp_0 + [peek_8]
+                [poke_8]
+            } bp_1 0 int >= bp_1 bp_3 < && if
+
+            bp_0 1 int + [bp_0]
+        } bp_0 bp_4 < loop
+
+        {
+            bp_2 1 int - [bp_2]
+            {
+                bp_3 [bp_2]
+            } bp_2 bp_4 + -- 0 int < if
+            bp_2 scroll_x =
+        } frame peek 3 int % ! if   ; update every 3 frames
+
+        pop_bp clear
+
+        ;------------------------------------------------------
+        ; top message uses flashing char '_' on row top_msg_row
+        ;------------------------------------------------------
+        ;bp_7             bp_6             bp_5              bp_4           bp_3             bp_2           bp_1                 bp_0 msg_index
+        top_msg_row peek  screen_buf peek  visible_len peek  screen_w peek  msg_start_x peek scroll_x peek  screen_write_x peek  0 int
+        push_bp
+
+        {
+            bp_3 bp_0 + [bp_1]
+            {
+                bp_6 bp_7 nl_index peek * +
+                bp_1 + up_msg_ptr peek bp_0 + [peek_8]
+                [poke_8]
+            } bp_1 0 int >= bp_1 bp_4 < && if
+
+            bp_0 1 int + [bp_0]
+        } bp_0 bp_5 < loop
+
+        pop_bp clear
+
+        ;----------------------------------------------------------------
+        ; flashing '_' char, toggle every 5 frames (frame % 10 < 5)
+        ;----------------------------------------------------------------
+        {
+            msg_start_x peek visible_len peek + screen_write_x =
+            {
+                screen_buf peek top_msg_row peek nl_index peek * +
+                screen_write_x peek + cursor_ch peek [poke_8]
+            } screen_write_x peek 0 int >= screen_write_x peek screen_w peek < && if
+        } frame peek 10 int % 5 int < if      ; for 0..4 true. for 5..9 false
+
+        ;-------------------------------------
+        ; char visible up to up_msg_len
+        ;-------------------------------------
+        {
+            {
+                1 int visible_len +=
+            } frame peek 3 int % ! if         ; print 1 char every 3 frames
+        } visible_len peek up_msg_len peek < if
+
+        ;-------------------------------------------------------------------
+        ; when top line completes, leave it on the screen for 'freeze_top_msg'
+        ; & then reset visible_len to re-start typing
+        ;-------------------------------------------------------------------
+        {
+            1 int lock_top_msg +=
+            {
+                0 int lock_top_msg =
+                1 int visible_len =
+                {
+                    16 int top_msg_index +=
+                }else{
+                    list_all_top_msgs peek top_msg_index =      ; reset
+                } top_msg_index peek final_top_msg peek <= if
+
+                top_msg_index peek dup [peek_64] up_msg_len =
+                8 int + [peek_64] up_msg_ptr =
+            } lock_top_msg peek freeze_top_msg peek >= if       ; only reset visible length here
+        } visible_len peek up_msg_len peek >= if
+
+        ;------------------------------------------------------------------------------------
+        ; for every 'colour_every' frames --> colour_index++ cycle range [0..13]
+        ;------------------------------------------------------------------------------------
+        {
+            5 int
+            colours_list peek colour_index peek 8 int * + [peek_64]
+            1 int 1 int
+            4 int sys_call pop
+
+            1 int colour_index +=
+            { 0 int colour_index = } colour_index peek 13 int > if     ; reset/cycle to 0
+
+        } frame peek colour_every peek % ! if
+
+        ;-----------------------------------------
+        ; set cursor to home pos using sys_call
+        ;-----------------------------------------
+        3 int  ; 3 bytes '\x', '[', 'H'
+        "\x[H" ; home cursor top left
+        1 int 1 int
+        4 int sys_call pop
+
+        ;----------------------------------------------
+        ; syscall to display the whole screen buffer
+        ;----------------------------------------------
+        screen_bytes peek
+        screen_buf peek
+        1 int 1 int
+        4 int sys_call pop
+
+        ;----------------------------------------------------
+        ; move & bounce off all 4 edges (using top left x,y)
+        ; boundary reached --> direc_x/direc_y negated
+        ;----------------------------------------------------
+        direc_x peek top_x +=
+        direc_y peek top_y +=
+
+        ; handle LHS & TOP of terminal boundary
+        {
+            0 int top_x =
+            0 int direc_x peek - direc_x =
+        } top_x peek 0 int < if
+
+        {
+            0 int fg_bg_toggle =
+            0 int top_y =
+            0 int direc_y peek - direc_y =
+        } top_y peek 0 int < if
+
+        ; handle RHS & BOTTOM of terminal boundary
+        {
+            max_x_allowed peek top_x =
+            0 int direc_x peek - direc_x =
+        } top_x peek max_x_allowed peek > if
+
+        {
+            1 int fg_bg_toggle =
+            max_y_allowed peek top_y =
+            0 int direc_y peek - direc_y =
+        } top_y peek max_y_allowed peek > if
+
+        1 int frame +=
+    } frame peek 5100 int < loop
+
+    return
+
+func: init_msgs
+
+    ptr def_i
+
+    "**** MERRY CHRISTMAS! **** this demo was written entirely in 'echelon'..."
+    dup len_str ptr peek swap [poke_64] ptr peek 8 int + swap [poke_64] 16 int ptr +=
+
+    "a RPN stack-based language written in x86-64 assembly. 64 KB stripped binary.."
+    dup len_str ptr peek swap [poke_64] ptr peek 8 int + swap [poke_64] 16 int ptr +=
+
+    "the cube code was ported from Servet Gulnaroglu's C code.. FG/BG toggled when the banner reaches top & bottom borders.."
+    dup len_str ptr peek swap [poke_64] ptr peek 8 int + swap [poke_64] 16 int ptr +=
+
+    "the 120 x 35 screen buffer is allocated on the heap & displayed using 'write' syscalls..."
+    dup len_str ptr peek swap [poke_64] ptr peek 8 int + swap [poke_64] 16 int ptr +=
+
+    "the banner/logo is loaded from a separate ascii text file..."
+    dup len_str ptr peek swap [poke_64] ptr peek 8 int + swap [poke_64] 16 int ptr +=
+
+    "each frame updates the cube's position/spin & banner's position/direction - it bounces when reaching any screen border."
+    dup len_str ptr peek swap [poke_64] ptr peek 8 int + swap [poke_64] 16 int ptr +=
+
+    "this line & the scrolling message at the bottom are updated char by char...."
+    dup len_str ptr peek swap [poke_64] ptr peek 8 int + swap [poke_64] 16 int ptr +=
+
+    "no graphics libraries or SDL.... powered by ---> echelon, assembly & a terminal!!   <3 <3 <3 "
+    dup len_str ptr peek swap [poke_64] ptr peek 8 int + swap [poke_64] 16 int ptr +=
+
+    ptr peek 0 int [poke_64]
+
+    " **** MERRY CHRISTMAS! **** yes.. this is actually running inside my own programming language!  --<>--<>--<>--<>--<>--<>--  a bouncing banner & scrolling text written in 'echelon' RPN! :)  --<>--<>--<>--<>--<>--<>--  this project started off as a simple calculator written in x86-64 with only a few operators [+, -, *, /], but gradually grew into more & more....  --<>--<>--<>--<>--<>--<>--  I never, ever imagined a demo like this would be possible in my 'calculator!'  --<>--<>--<>--<>--<>--<>--  who needs a gfx-engine when you have ascii chars & a terminal?!? ;) ;)  --<>--<>--<>--<>--<>--<>--  I hope it inspires other young people to start coding too...  --<>--<>--<>--<>--<>--<>--  thanks for watching, bye!! :) "
+    dup down_msg_ptr =
+    len_str down_msg_len =
+
+    return
+
+func: test_strings
+
+    top_msg_index peek ptr def_i
+
+    {
+        ptr peek [peek_64] print_ptr pop
+        8 int ptr +=
+        ptr peek [peek_64] print_ptr puts_p nl
+        8 int ptr +=
+    } ptr peek [peek_64] loop
+
+    return
+
+func: init_colours_list   ; init array with colours in this order
+
+    colours_list peek dup "\x[31m" [poke_64]
+    8 int + dup "\x[33m" [poke_64]
+    8 int + dup "\x[32m" [poke_64]
+    8 int + dup "\x[36m" [poke_64]
+    8 int + dup "\x[34m" [poke_64]
+    8 int + dup "\x[35m" [poke_64]
+    8 int + dup "\x[91m" [poke_64]
+    8 int + dup "\x[93m" [poke_64]
+    8 int + dup "\x[92m" [poke_64]
+    8 int + dup "\x[96m" [poke_64]
+    8 int + dup "\x[94m" [poke_64]
+    8 int + dup "\x[95m" [poke_64]
+    8 int + dup "\x[37m" [poke_64]
+    8 int +     "\x[97m" [poke_64]
+
+    return
+
+_start:
+
+    0 int frame def_i               ; iterations
+    0 int fg_bg_toggle def_i
+    ;---------------------------------------------------------
+    ; terminal area to display everything (35 rows x 120 cols)
+    ; new line index (120 chars + '\n' ) --> 121
+    ; total area malloc needed (121 x 35) --> 4235 bytes
+    ;---------------------------------------------------------
+    120  int screen_w     def_i
+    35   int screen_h     def_i
+    121  int nl_index     def_i
+    4235 int screen_bytes def_i
+
+    33600 int zBuffer_bytes def_i
+    zBuffer_bytes peek mem_alloc zBuffer def_i
+    screen_bytes peek  mem_alloc screen_buf def_i    ; heap alloc for screen
+
+    0 int down_msg_ptr def_i
+    0 int down_msg_len def_i
+
+    0 int up_msg_len def_i
+    0 int up_msg_ptr def_i
+
+    17 int 8 int * mem_alloc list_all_top_msgs def_i
+
+    list_all_top_msgs peek
+    init_msgs call_func    ; build heap alloc with all string for top msgs
+
+    list_all_top_msgs peek top_msg_index def_i     ; which index in the list_all_top_msgs are we using
+    list_all_top_msgs peek 96 int + final_top_msg def_i
+    ;test_strings call_func break
+
+    1  int top_msg_row    def_i     ; row # for top msg
+    33 int bottom_msg_row def_i     ; row # for bottom msg
+    120 int scroll_x      def_i     ; bottom msg horiz index (L <-- R)
+
+    1  int msg_start_x    def_i     ; start writing +n cols from left border (R --> L)
+    1  int visible_len    def_i     ; num of chars up_msg_ptr visible (1 -> up_msg_len)
+
+    0  int lock_top_msg   def_i
+    50 int freeze_top_msg def_i     ; hold top msg for num cycles
+    95 int cursor_ch      def_i     ; '_' (ascii 95)
+
+    112 int mem_alloc colours_list def_i   ; optimised, so store the terminal colour strings in a **ptr
+    0   int colour_index def_i
+    35  int colour_every def_i      ; toggle colour every n frames
+
+    init_colours_list call_func     ; init the coluor array
+
+    "examples/ascii_demos/banner_small.dat" read_file banner_ptr def_i    ; load banner frm banner_small.dat --> banner_ptr
+    48 int banner_w def_i
+    7  int banner_h def_i
+
+    0 int top_x def_i
+    3 int top_y def_i
+    1 int direc_x def_i
+    1 int direc_y def_i
+
+    screen_w peek banner_w peek - max_x_allowed def_i
+    screen_h peek banner_h peek - max_y_allowed def_i
+
+    0.0 float A def_f
+    0.0 float B def_f
+    0.0 float C def_f
+
+    20.0  float cubeWidth  def_f
+    -20.0 float -cubeWidth def_f
+    130.0 float distanceFromCam def_f
+    35.0  float K1 def_f
+    1.5   float incrementSpeed def_f
+
+    0.0 float cubeX def_f
+    0.0 float cubeY def_f
+    0.0 float x def_f
+    0.0 float y def_f
+    0.0 float z def_f
+
+    0 int xp def_i
+    0 int yp def_i
+    0 int idx def_i
+
+    0 int dup
+    row_index      def_i
+    screen_write_x def_i
+
+    "\x[2J" puts_p
+    1 int use_bold def_i
+
+    { "\x[1m" puts_p } use_bold peek if
+    fflush
+
+    start_bounce call_func
+
+    "\x[0m" puts_p
+    "\x[36;1H" puts_p fflush
+
+    screen_buf peek   pop_free
+    zBuffer peek      pop_free
+    banner_ptr peek   pop_free
+    colours_list peek pop_free

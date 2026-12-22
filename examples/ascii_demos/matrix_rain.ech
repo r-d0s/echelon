@@ -1,0 +1,105 @@
+;-----------------------------------------------------------------------
+; i ported the C version of the 'matrix rain' code (availaible online)
+; over to echelon. the functions were inlined to improve performance.
+;
+; RUN:
+;      ./echelon -f examples/ascii_demos/matrix_rain.ech
+;-----------------------------------------------------------------------
+
+_start:
+
+    0   int main_loop def_i
+    100 int width     def_i
+    30  int height    def_i
+
+    width peek mem_alloc drops   def_i
+    width peek mem_alloc speeds  def_i
+    width peek mem_alloc lengths def_i
+    width peek height peek * mem_alloc grid def_i
+
+    0 int tick def_i
+    0 int x def_i
+    0 int y def_i
+
+    {
+        drops   peek x peek + 100 int rand height peek % -1 int * [poke_8]
+        speeds  peek x peek + 100 int rand 3 int % ++ [poke_8]
+        lengths peek x peek + 100 int rand 12 int % 5 int + [poke_8]
+        {
+            grid peek y peek x peek * + 100 int rand 94 int % 33 int + [poke_8]
+            1 int y +=
+        } y peek height peek < loop
+        0 int y =
+        1 int x +=
+    } x peek width peek < loop
+
+    "\x[2J\x[?25l" printf fflush
+
+    0 int flag def_i
+    0 int dist def_i
+
+    {
+        0 int x =
+        {
+            {
+                drops peek x peek + dup [peek_8s] ++ [poke_8]
+                grid peek 100 int rand height peek % x peek * + 100 int rand 94 int % 33 int + [poke_8]
+
+                {
+                    drops  peek x peek + 100 int rand 10 int % -1 int * [poke_8]
+                    speeds peek x peek + 100 int rand 3 int % ++ [poke_8]
+                    lengths peek x peek + 100 int rand 12 int % 5 int + [poke_8]
+                } drops peek x peek + [peek_8s] lengths peek x peek + [peek_8] - height peek > if
+            } tick peek speeds peek x peek + [peek_8] % ! if
+
+            1 int x +=
+        } x peek width peek < loop
+
+        "\x[H" printf fflush
+
+        0 int y =
+        {
+            0 int x =
+            {
+                drops peek x peek + [peek_8s] y peek - dist =
+
+                {
+                    grid peek y peek x peek * + [peek_8] "\x[97m%c" printf pop
+                    1 int flag =
+                } dist peek ! if
+
+                {
+                    grid peek y peek x peek * + [peek_8] "\x[92m%c" printf pop
+                    1 int flag =
+                } dist peek 0 int >
+                  dist peek lengths peek x peek + [peek_8] 2 int / < && if
+
+                {
+                    grid peek y peek x peek * + [peek_8] "\x[32m%c" printf pop
+                    1 int flag =
+                } dist peek lengths peek x peek + [peek_8] 2 int / >=
+                  dist peek lengths peek x peek + [peek_8] < && if
+
+                { 32 int "%c" printf pop } flag peek ! if
+
+                0 int flag =
+                1 int x +=
+            } x peek width peek < loop
+            nl
+            1 int y +=
+        } y peek height peek < loop
+
+        1 int tick +=
+        1 int main_loop +=
+        0 int 30000000 int sleep pop
+    } main_loop peek 650 int < loop
+
+    "\x[0m\x[?25h\n" printf
+
+    grid    peek        ; all heap allocated buffers
+    lengths peek
+    speeds  peek
+    drops   peek
+    4 int pop_free_n    ; dealloc all of them
+
+    ;dump_dict
