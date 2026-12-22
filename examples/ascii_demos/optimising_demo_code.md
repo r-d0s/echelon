@@ -32,21 +32,21 @@ both messages are copied into the buffer **after** the logo, so they always sit 
 
 I started with everything as variables (local/global), **all times are in seconds**:
 
-| output | 10,000 frames |
+| output | 10,000 frames (secs) |
 |---|---|
 | stdout | 44.56 |
 | /dev/null | 39.21 |
 
 the logo is mostly spaces & the screen buffer is **already** full of spaces (reset at the start of each frame). copying spaces over spaces is pointless - so I added a check to only copy non-space chars:
 
-| output | 10,000 frames | Vs previous |
+| output | 10,000 frames (secs) | Vs previous |
 |---|---|---|
 | stdout | 39.31 | 11.8% less |
 | /dev/null | 34.68 | 11.6% less |
 
 then I switched the **main copy loop** from local variables to **stack pointers**. here I saw a nice improvement:
 
-| output | 10,000 frames | Vs previous |
+| output | 10,000 frames (secs) | Vs previous |
 |---|---|---|
 | stdout | 21.59 | 45.1% less |
 | /dev/null | 19.01 | 45.2% less |
@@ -54,7 +54,7 @@ then I switched the **main copy loop** from local variables to **stack pointers*
 
 I did the same for the **two scroller loops**. a slight improvement:
 
-| output | 10,000 frames | Vs previous |
+| output | 10,000 frames (secs) | Vs previous |
 |---|---|---|
 | stdout | 19.70 | 8.8% less |
 | /dev/null | 17.37 | 8.6% less |
@@ -92,7 +92,7 @@ Involuntary context switches: 7
 Exit status: 0
 ```
 
-| output | 10,000 frames | Vs previous |
+| output | 10,000 frames (secs) | Vs previous |
 |---|---|---|
 | stdout | 2.69 | **7.3x faster** |
 | /dev/null | 0.76 | **22.9x faster** |
@@ -101,7 +101,7 @@ Exit status: 0
 
 ## SUMMARY
 
-| test type | /dev/null | Vs prev | stdout | Vs prev |
+| test type | /dev/null (secs) | Vs prev | stdout (secs) | Vs prev |
 |---|---|---|---|---|
 | all variables | 39.21 | | 44.56 | |
 | skip space chars | 34.68 | 11.6% less | 39.31 | 11.8% less |
@@ -114,3 +114,10 @@ Exit status: 0
 this was a nice experiment that turned into an interesting optimisation exercise. although **copy_bytes** will copy all chars (including spaces ' '), the operator handling this operation is extremely fast (compared to the loop). most of the work was being carried out in the script's loop code & optimising this section was still significantly slower than an operator written in asm. `copy_bytes` moved the byte-copying work out of the interpreter's loop & into the assembly operator. the interpreter didn't get faster, designing & working out the best solution made all the difference. there are more changes I have thought about & these will increase the performance even more - I'll get them implemented some time soon!
 
 ---
+
+### ASCII-DEMO RUNNING
+
+
+
+https://github.com/user-attachments/assets/94a36d90-315a-4742-b842-937f54edb256
+
