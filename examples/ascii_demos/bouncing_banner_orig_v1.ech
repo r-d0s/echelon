@@ -157,7 +157,7 @@ func: start_bounce
         1 int 1 int
         4 int sys_call pop  ; display whole buffer
 
-        ;0 int sleep_curr peek sleep pop       ; pause output by reading sleep_curr. sleep_every is inc/dec amount
+        0 int sleep_curr peek sleep pop       ; pause output by reading sleep_curr. sleep_every is inc/dec amount
         sleep_every peek sleep_curr +=
 
         {
