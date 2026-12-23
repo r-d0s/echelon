@@ -510,7 +510,8 @@ _start:
     "\x[0m" puts_p
     "\x[36;1H" puts_p fflush
 
-    screen_buf peek   pop_free
-    zBuffer peek      pop_free
-    banner_ptr peek   pop_free
-    colours_list peek pop_free
+    screen_buf peek         pop_free
+    zBuffer peek            pop_free
+    banner_ptr peek         pop_free
+    colours_list peek       pop_free
+    list_all_top_msgs peek  pop_free
